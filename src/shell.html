@@ -140,6 +140,26 @@
   .wc-time { font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; font-weight: 600; }
   .wc-date { font-size: 10.5px; color: var(--grey); font-weight: 600; }
 
+  #v2ProgressPill {
+    position: fixed; bottom: 18px; left: 92px; z-index: 24;
+    min-width: 240px; max-width: calc(100vw - 520px); height: 44px;
+    display: flex; flex-direction: column; justify-content: center; gap: 5px;
+    background: color-mix(in srgb, var(--cream) 96%, transparent);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--hairline); border-radius: 14px;
+    padding: 6px 14px; box-shadow: 0 8px 24px rgba(21,20,20,.08);
+    font-family: var(--ui); user-select: none; box-sizing: border-box;
+    pointer-events: auto;
+  }
+  .v2p-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; font-size: 11px; font-weight: 600; }
+  .v2p-day { font-size: 10px; letter-spacing: .06em; color: var(--grey); font-weight: 700; text-transform: uppercase; }
+  .v2p-track { height: 4px; width: 100%; border-radius: 99px; background: rgba(21,20,20,.10); overflow: hidden; }
+  .v2p-track i { display: block; height: 100%; background: #1E9070; border-radius: 99px; transition: width .35s var(--ease); }
+  @media (max-width: 960px) {
+    #v2ProgressPill { max-width: calc(100vw - 104px); }
+    #worldClockHub { display: none; }
+  }
+
   #overviewBtn {
     position: fixed; top: 66px; left: 20px; z-index: 23; /* V3: above the dept board */
     font-family: var(--ui); font-size: 12px; letter-spacing: .1em;
@@ -672,7 +692,7 @@
   }
   #board.on { opacity: 1; transform: none; pointer-events: auto; }
   #board.left { left: 18px; top: 110px; } #board.right { right: 18px; top: 110px; } /* below the OVERVIEW button */
-  #board.company { left: 50%; width: min(94vw, 1400px); top: 64px; bottom: 12px; padding: 12px 18px 10px; gap: 8px; transform: translate(-50%, 10px) scale(.985); }
+  #board.company { left: 50%; width: min(94vw, 1400px); top: 64px; bottom: 12px; max-height: calc(100vh - 76px); min-height: 0; overflow: auto; padding: 12px 18px 10px; gap: 8px; transform: translate(-50%, 10px) scale(.985); -webkit-overflow-scrolling: touch; }
   #board.company.on { transform: translate(-50%, 0); }
   #boardDim {
     position: fixed; inset: 0; z-index: 21; pointer-events: none; opacity: 0;
@@ -723,14 +743,14 @@
   .tk-in { animation: tkin .5s var(--ease); }
   @keyframes tkin { from { opacity: 0; transform: translateY(8px); } }
   /* company board lanes */
-  .bd-lanes { display: grid; grid-template-columns: 108px repeat(5, 1fr); gap: 3px 12px; align-content: start;
-    flex: 1; min-height: 0; overflow: hidden; }
+  .bd-lanes { display: grid; grid-template-columns: 108px repeat(5, minmax(160px, 1fr)); gap: 3px 12px; align-content: start;
+    flex: 1; min-height: 0; min-width: 920px; overflow: auto; -webkit-overflow-scrolling: touch; }
   .bd-lanes .lh { font-size: 8.5px; letter-spacing: .16em; color: var(--ink); font-weight: 500;
     border-bottom: 1px solid var(--hairline); padding-bottom: 5px; }
   .bd-lanes .ld { padding-top: 8px; font-size: 9.5px; letter-spacing: .14em; display: flex; flex-direction: column; gap: 2px; }
   .bd-lanes .ld .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
   .bd-lanes .ld b { font-family: var(--serif); font-weight: 400; font-size: 15px; letter-spacing: 0; color: var(--grey); }
-  .bd-lanes .lc { display: flex; flex-direction: column; gap: 6px; padding-top: 6px; }
+  .bd-lanes .lc { display: flex; flex-direction: column; gap: 6px; padding-top: 6px; max-height: 220px; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
   /* six lanes since V3.1 — compact cards so the whole company fits one MacBook screen */
   .bd-lanes .tk { padding: 5px 8px; box-shadow: none; border-radius: 9px; }
   .bd-lanes .tk-t { font-size: 10.5px; line-height: 1.25; }
@@ -745,7 +765,7 @@
 
   /* ---------- V3.3: the Task Status panel (always on, right) ---------- */
   #tpanel {
-    position: fixed; top: 66px; right: 18px; bottom: 18px; width: 400px; z-index: 20;
+    position: fixed; top: 66px; right: 18px; bottom: 18px; width: 400px; height: calc(100vh - 84px); max-height: calc(100vh - 84px); min-height: 0; z-index: 20;
     background: color-mix(in srgb, var(--cream) 96%, transparent);
     backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
     border: 1px solid var(--hairline); border-radius: 18px;
@@ -823,7 +843,7 @@
   }
   .tp-big-btn:hover { background: rgba(21,20,20,.07); color: var(--ink); }
   /* the big editor: the same task box, room to write a brief */
-  #tpBig { position: fixed; inset: 0; z-index: 26; display: none; align-items: center; justify-content: center; background: rgba(21,20,20,.42); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  #tpBig { position: fixed; inset: 0; z-index: 120; display: none; align-items: center; justify-content: center; background: rgba(21,20,20,.42); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
   #tpBig.on { display: flex; }
   .tb-box { width: min(760px, 92vw); height: min(560px, 84vh); background: #fff; border: 1.5px solid var(--ink); border-radius: 22px; box-shadow: 0 34px 90px rgba(21,20,20,.3);
     display: flex; flex-direction: column; padding: 14px 16px 12px; gap: 8px; animation: tbin .35s var(--ease); }
@@ -1010,7 +1030,7 @@
   #calOv { position: fixed; inset: 0; z-index: 41; background: var(--cream); color: var(--ink); font-family: var(--ui); display: flex; flex-direction: column;
     opacity: 0; pointer-events: none; transition: opacity .35s var(--ease); outline: none; --cv-line: rgba(21,20,20,.09); --cv-card: #fff; --cv-soft: rgba(21,20,20,.035); }
   #calOv.on { opacity: 1; pointer-events: auto; }
-  .cv-band { display: flex; align-items: center; gap: 18px; height: 64px; padding: 0 22px; background: #151414; color: #FDFFF8; flex: none; } /* fixed: the band stays ink in dark mode too */
+  .cv-band { display: flex; align-items: center; gap: 10px; height: 64px; padding: 0 24px 0 84px; background: #151414; color: #FDFFF8; flex: none; box-sizing: border-box; } /* fixed: the band stays ink in dark mode too */
   .cv-brand { font-family: var(--serif); font-size: 22px; letter-spacing: .05em; white-space: nowrap; }
   .cv-brand small { font-family: var(--ui); font-size: 9.5px; letter-spacing: .18em; color: rgba(253,255,248,.55); margin-left: 12px; vertical-align: 3px; text-transform: uppercase; }
   .cv-seg { display: flex; background: rgba(253,255,248,.08); border-radius: 99px; padding: 3px; margin-left: 14px; }
@@ -1021,12 +1041,13 @@
   .cv-nav #cvPrev, .cv-nav #cvNext { width: 30px; height: 30px; font-size: 18px; line-height: 1; padding: 0 0 2px; }
   .cv-nav #cvToday { font-size: 9.5px; letter-spacing: .16em; font-weight: 700; padding: 8px 12px; margin-left: 6px; }
   .cv-nav button:hover { background: #FDFFF8; color: #151414; border-color: #FDFFF8; }
-  #cvTitle { font-family: var(--serif); font-size: 24px; letter-spacing: .01em; min-width: 200px; text-align: center; white-space: nowrap; }
+  #cvTitle { font-family: var(--serif); font-size: 24px; letter-spacing: .01em; min-width: 0; text-align: center; white-space: nowrap; }
   #cvTitle small { font-size: 15px; color: rgba(253,255,248,.55); margin-left: 6px; }
   .cv-sp { flex: 1; }
   .cv-keys { font-size: 9.5px; letter-spacing: .1em; color: rgba(253,255,248,.45); white-space: nowrap; }
+  @media (max-width: 1520px) { .cv-keys { display: none; } }
   .cv-keys b { font-weight: 600; color: rgba(253,255,248,.8); border: 1px solid rgba(253,255,248,.25); border-radius: 5px; padding: 1px 5px; margin-right: 1px; }
-  #cvClose { width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(253,255,248,.22); background: none; color: #FDFFF8; cursor: pointer; font-size: 13px; }
+  #cvClose { width: 30px; height: 30px; flex-shrink: 0; border-radius: 50%; border: 1px solid rgba(253,255,248,.22); background: none; color: #FDFFF8; cursor: pointer; font-size: 13px; }
   #cvClose:hover { background: #FDFFF8; color: #151414; }
   .cv-tools { display: flex; align-items: center; gap: 10px; padding: 12px 22px; border-bottom: 1px solid var(--cv-line); flex: none; flex-wrap: wrap; }
   #cvSearch { width: 260px; background: var(--cv-card); border: 1px solid var(--hairline); border-radius: 99px; outline: none; padding: 8px 14px; font-family: var(--ui); font-size: 12.5px; color: var(--ink); }
@@ -1212,19 +1233,20 @@
   #brainOv.on #bvClose { display: none; } /* Esc and the pod both close; the brand stays clean */
 
 
-  /* ---------- Modal Overlays (Connectors, Approvals, Settings) ---------- */
-  #connectorsOv, #approvalsOv, #settingsOv {
-    position: fixed; inset: 0; left: var(--rail-width) !important; width: calc(100vw - var(--rail-width)) !important; z-index: 125 !important;
+  /* ---------- Modal Overlays (Connectors, Approvals, Settings, All Tasks, Logs) ---------- */
+  #connectorsOv, #approvalsOv, #settingsOv, #allTasksOv, #logsOv {
+    position: fixed; inset: 0; left: var(--rail-width) !important; width: calc(100vw - var(--rail-width)) !important; height: 100%; min-height: 0; z-index: 125 !important;
     background: color-mix(in srgb, var(--cream) 97%, transparent);
     backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
     display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden;
+    -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
     opacity: 0; pointer-events: none; transition: opacity .35s var(--ease), transform .35s var(--ease);
     transform: translateY(6px);
     padding: 28px 36px;
     box-sizing: border-box;
     scrollbar-width: thin;
   }
-  #connectorsOv.on, #approvalsOv.on, #settingsOv.on {
+  #connectorsOv.on, #approvalsOv.on, #settingsOv.on, #allTasksOv.on, #logsOv.on {
     opacity: 1; pointer-events: auto; transform: translateY(0);
   }
   .ov-header {
@@ -1369,6 +1391,130 @@
     transform: translateY(4px); white-space: nowrap;
   }
   #v6Tooltip.on { opacity: 1; transform: translateY(0); }
+  /* Phase 1: Live SQLite Hierarchy & Task Detail Modal */
+  .tp-exp {
+    width: 18px; height: 18px; border: none; background: transparent; cursor: pointer;
+    font-size: 11px; color: var(--grey); display: inline-flex; align-items: center; justify-content: center;
+    padding: 0; border-radius: 4px; flex-shrink: 0;
+  }
+  .tp-exp:hover { background: rgba(21,20,20,0.08); color: var(--ink); }
+  .t-chk {
+    width: 16px; height: 16px; border: 1.5px solid rgba(21,20,20,0.35); border-radius: 4px;
+    background: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 11px; line-height: 1; color: #fff; flex-shrink: 0; padding: 0; margin-top: 1px;
+    transition: background .15s, border-color .15s;
+  }
+  .t-chk:hover { border-color: #10B981; }
+  .t-chk.done { background: #10B981; border-color: #10B981; color: #fff; }
+  .t-chk:disabled { opacity: 0.5; cursor: wait; }
+  .tp-tree-children { margin-left: 16px; border-left: 1.5px solid var(--hairline); padding-left: 8px; }
+  .tp-sub-children { margin-left: 16px; border-left: 1px dashed var(--hairline); padding-left: 8px; }
+  .tp-row.is-done .tp-t { text-decoration: line-through; color: var(--grey); }
+  .tp-lvl {
+    font-family: var(--mono); font-size: 9px; letter-spacing: .06em; text-transform: uppercase;
+    padding: 1px 5px; border-radius: 4px; background: rgba(21,20,20,0.06); color: var(--grey);
+    margin-right: 4px;
+  }
+  .tp-lvl.main { background: rgba(59,130,246,0.12); color: #1D4ED8; font-weight: 600; }
+  .tp-lvl.sub { background: rgba(139,92,246,0.12); color: #6D28D9; font-weight: 600; }
+  #board .tk { cursor: pointer; }
+  #board .tk:hover { box-shadow: 0 3px 10px rgba(0,0,0,0.08); transform: translateY(-1px); }
+  #taskDetailModal {
+    position: fixed; inset: 0; z-index: 130; display: none; align-items: center; justify-content: center;
+    background: rgba(15, 17, 21, 0.52); backdrop-filter: blur(4px);
+  }
+  #taskDetailModal.on { display: flex; }
+  .tdm-box {
+    width: min(640px, 92vw); max-height: 82vh; overflow-y: auto;
+    background: var(--cream); color: var(--ink); border: 1px solid var(--hairline);
+    border-radius: 14px; padding: 20px 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.28);
+    font-family: var(--ui);
+  }
+  .tdm-head { display: flex; align-items: flex-start; gap: 10px; justify-content: space-between; margin-bottom: 10px; }
+  .tdm-title { font-size: 17px; font-weight: 600; line-height: 1.3; margin: 0; }
+  .tdm-close {
+    border: 1px solid var(--hairline); background: #fff; border-radius: 8px;
+    width: 28px; height: 28px; cursor: pointer; font-size: 13px; flex-shrink: 0;
+  }
+  .tdm-meta { font-size: 12px; color: var(--grey); display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .tdm-pill { background: var(--cream-dark); padding: 2px 8px; border-radius: 999px; font-family: var(--mono); font-size: 11px; }
+  .tdm-actions { display: flex; gap: 8px; margin-bottom: 14px; }
+  .tdm-btn {
+    border: 1px solid var(--hairline); background: #fff; color: var(--ink);
+    padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .tdm-btn.primary { background: #10B981; border-color: #10B981; color: #fff; }
+  .tdm-children { border-top: 1px solid var(--hairline); padding-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .tdm-child {
+    display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px;
+    background: rgba(255,255,255,0.7); border: 1px solid var(--hairline); font-size: 12.5px;
+  }
+  .tdm-child.done span.tdm-ct { text-decoration: line-through; color: var(--grey); }
+  /* Phase 3: Itch Problems Tab */
+  .itch-bar { display: flex; flex-direction: column; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--hairline); margin-bottom: 8px; }
+  .itch-filters { display: flex; flex-wrap: wrap; gap: 4px; }
+  .itch-f {
+    border: 1px solid var(--hairline); background: #fff; color: var(--ink);
+    border-radius: 999px; padding: 3px 8px; font-size: 10.5px; font-family: var(--mono); cursor: pointer;
+  }
+  .itch-f.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .itch-add { display: flex; gap: 4px; flex-wrap: wrap; }
+  .itch-add input {
+    border: 1px solid var(--hairline); border-radius: 6px; padding: 4px 7px;
+    font-size: 11.5px; font-family: var(--ui); background: #fff; color: var(--ink);
+  }
+  .itch-add button, .itch-btn {
+    border: 1px solid var(--hairline); background: #fff; color: var(--ink);
+    border-radius: 6px; padding: 3px 8px; font-size: 10.5px; font-weight: 600; cursor: pointer;
+  }
+  .itch-btn.solve { background: #10B981; border-color: #10B981; color: #fff; }
+  .itch-card {
+    border: 1px solid var(--hairline); border-radius: 8px; padding: 8px 10px;
+    background: rgba(255,255,255,0.75); margin-bottom: 6px; font-size: 12px;
+  }
+  .itch-card.done { opacity: 0.72; }
+  .itch-card.done .itch-prob { text-decoration: line-through; color: var(--grey); }
+  .itch-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+  .itch-score { font-family: var(--mono); font-size: 10px; padding: 1px 6px; border-radius: 999px; background: rgba(245,158,11,0.16); color: #B45309; font-weight: 700; }
+  .itch-cat { font-family: var(--mono); font-size: 10px; color: var(--grey); }
+  .itch-act { display: flex; gap: 6px; margin-top: 6px; align-items: center; }
+  /* Part A: Task Panel Filters, Scrolling & All Tasks Page */
+  .tp-rows { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  .tp-filters { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; padding: 2px 0; }
+  .tp-filters select {
+    border: 1px solid var(--hairline); background: #fff; color: var(--ink);
+    border-radius: 7px; padding: 3px 6px; font-size: 11px; font-family: var(--ui); max-width: 132px;
+  }
+  .tp-clr {
+    border: 1px solid var(--hairline); background: #fff; color: var(--grey);
+    border-radius: 7px; padding: 3px 8px; font-size: 10.5px; cursor: pointer;
+  }
+  .tp-clr:hover { color: var(--ink); border-color: var(--ink); }
+  .tp-fcnt { font-family: var(--mono); font-size: 10px; color: var(--grey); margin-left: auto; }
+  .at-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+  .at-toolbar input, .at-toolbar select {
+    border: 1px solid var(--hairline); background: #fff; color: var(--ink);
+    border-radius: 8px; padding: 7px 10px; font-size: 12.5px; font-family: var(--ui);
+  }
+  .at-list { display: flex; flex-direction: column; gap: 4px; flex: 1; min-height: 0; }
+  .at-pager { display: flex; align-items: center; gap: 10px; padding: 14px 0; border-top: 1px solid var(--hairline); margin-top: 12px; }
+  /* Part B: Floor Selector (ALL, F6-F1, G) */
+  #floorSelector {
+    position: fixed; top: 14px; left: 90px; z-index: 25;
+    display: flex; align-items: center; gap: 4px; padding: 4px 6px;
+    background: color-mix(in srgb, var(--cream) 94%, transparent);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--hairline); border-radius: 999px;
+    box-shadow: 0 6px 20px rgba(21,20,20,0.08);
+  }
+  .fs-btn {
+    border: 0; background: transparent; color: var(--grey); cursor: pointer;
+    font-family: var(--mono); font-size: 10.5px; font-weight: 700; letter-spacing: .04em;
+    padding: 4px 9px; border-radius: 999px; transition: background .15s, color .15s;
+  }
+  .fs-btn:hover { background: rgba(21,20,20,0.07); color: var(--ink); }
+  .fs-btn.on { background: var(--ink); color: var(--cream); }
+  .badge.floor-hi { box-shadow: 0 0 0 2.5px #00D2FF, 0 12px 30px rgba(0,210,255,0.22) !important; transform: scale(1.04); }
 </style>
 </head>
 <body class="cam">
@@ -1396,8 +1542,8 @@
     <button class="nav-item" data-nav="board" title="Kanban Board Grid [4]" data-tooltip="Kanban Board Grid [4]" aria-label="Kanban Board Grid">
       <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16M15 4v16"/></svg>
     </button>
-    <!-- 5. Tasks / Menu Lines -->
-    <button class="nav-item" data-nav="tasks" title="Toggle Task Panel [5]" data-tooltip="Toggle Task Panel [5]" aria-label="Toggle Task Panel">
+    <!-- 5. All Tasks (Part A4) -->
+    <button class="nav-item" data-nav="all-tasks" title="All Tasks [5]" data-tooltip="All Tasks [5]" aria-label="All Tasks">
       <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
     </button>
     <!-- 6. Calendar -->
@@ -1407,6 +1553,10 @@
     <!-- 7. Approvals -->
     <button class="nav-item" data-nav="approvals" title="Human Approvals [7]" data-tooltip="Human Approvals [7]" aria-label="Human Approvals">
       <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    </button>
+    <!-- 8A. Action Logs -->
+    <button class="nav-item" data-nav="logs" title="Action Log [L]" data-tooltip="Action Log [L]" aria-label="Action Log">
+      <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
     </button>
   </div>
 
@@ -1748,18 +1898,28 @@
 </div>
 
 <!-- V3.3: the Task Status panel — expandable / collapsible -->
+<div id="floorSelector" aria-label="Floor Selector">
+  <button type="button" class="fs-btn on" data-floor="all">ALL</button>
+  <button type="button" class="fs-btn" data-floor="emails" title="F6: Emails">F6</button>
+  <button type="button" class="fs-btn" data-floor="sales" title="F5: Sales">F5</button>
+  <button type="button" class="fs-btn" data-floor="marketing" title="F4: Marketing">F4</button>
+  <button type="button" class="fs-btn" data-floor="delivery" title="F3: Delivery">F3</button>
+  <button type="button" class="fs-btn" data-floor="fin" title="F2: Finance">F2</button>
+  <button type="button" class="fs-btn" data-floor="ops" title="F1: Operations">F1</button>
+  <button type="button" class="fs-btn" data-floor="g" title="G: Ground Campus">G</button>
+</div>
 <div id="tpanel">
   <button class="tp-toggle-btn" id="tpToggleBtn" title="Toggle Task Panel (◀ / ▶)">◀</button>
   <div class="tp-cmd">
     <div class="tp-r1">
       <button class="tp-dd" title="department"><span class="dot"></span><span class="tp-ddn">MARKETING</span></button>
       <div class="tp-menu"></div>
-      <textarea class="tp-in" rows="1" placeholder="Type a task…" autocomplete="off" spellcheck="false"></textarea>
+      <textarea id="tpTaskInput" name="tpTaskInput" class="tp-in" rows="1" placeholder="Type a task…" autocomplete="off" spellcheck="false"></textarea>
       <button class="tp-big-btn" title="open the big editor (⌘⇧E)">⤢</button>
     </div>
     <div class="tp-r2">
-      <select class="tp-model" title="which model runs this (the office default unless you change it)"></select>
-      <select class="tp-effort" title="how hard it thinks: Auto is the model's own level (Opus runs at high); Low to Max as Claude Code names them"></select>
+      <select id="tpModelSelect" name="tpModelSelect" class="tp-model" title="which model runs this (the office default unless you change it)"></select>
+      <select id="tpEffortSelect" name="tpEffortSelect" class="tp-effort" title="how hard it thinks: Auto is the model's own level (Opus runs at high); Low to Max as Claude Code names them"></select>
       <button class="tp-rep" title="repeat on a schedule (or just say when: every weekday at 8am, …)">REPEAT</button>
       <button class="tp-team" title="a team: the department lead splits the task across its desks, they work at the same time, the lead writes the final (or just say “as a team”)">TEAM</button>
       <span class="sp"></span>
@@ -1767,13 +1927,19 @@
     </div>
   </div>
   <div class="tp-rep-row" hidden>
-    <select class="tp-cad" title="how often"></select>
-    <input type="time" class="tp-at" value="08:00" title="at what time (this machine's clock)">
-    <label class="tp-ok" title="the result waits for your approval before anything is sent"><input type="checkbox" class="tp-okc" checked> needs my OK</label>
+    <select id="tpCadenceSelect" name="tpCadenceSelect" class="tp-cad" title="how often"></select>
+    <input id="tpAtTime" name="tpAtTime" type="time" class="tp-at" value="08:00" title="at what time (this machine's clock)">
+    <label class="tp-ok" title="the result waits for your approval before anything is sent"><input id="tpNeedsOk" name="tpNeedsOk" type="checkbox" class="tp-okc" checked> needs my OK</label>
   </div>
   <div class="tp-hint"></div>
   <div class="tp-head"><span class="tp-lab">TASK STATUS <span class="tp-mode" hidden></span></span><span class="tp-scope">WHOLE OFFICE</span></div>
   <div class="tp-chips"></div>
+  <div class="tp-filters">
+    <select id="tpDivFilter" name="tpDivFilter" title="Filter by division"><option value="">All divisions</option></select>
+    <select id="tpSkillFilter" name="tpSkillFilter" title="Filter by skill"><option value="">All skills</option></select>
+    <button type="button" id="tpClearFilters" class="tp-clr">Clear</button>
+    <span id="tpFilterCount" class="tp-fcnt"></span>
+  </div>
   <div class="tp-next" hidden></div>
   <div class="tp-rows"></div>
 </div>
@@ -1781,7 +1947,7 @@
 <div id="tpBig">
   <div class="tb-box">
     <div class="tb-head"><span class="lab">TASK FOR</span><span class="dot"></span><span class="tb-dept">MARKETING</span><span class="sp"></span><button class="tb-close" title="close (Esc)">✕</button></div>
-    <textarea class="tb-in" placeholder="Write the task, or a whole brief…" autocomplete="off" spellcheck="false"></textarea>
+    <textarea id="tbTaskInput" name="tbTaskInput" class="tb-in" placeholder="Write the task, or a whole brief…" autocomplete="off" spellcheck="false"></textarea>
     <div class="tb-foot"><div class="tp-hint tb-hint"></div><span class="kb"><b>⌘↵</b> adds · <b>Esc</b> closes</span><button class="tp-add tb-add">ADD</button></div>
   </div>
 </div>
@@ -1792,6 +1958,143 @@
   </button>
   <button id="zOut" title="zoom out (−)">−</button>
   <button id="zHome" title="overview (0)">⌂</button>
+</div>
+<div id="logsOv" aria-hidden="true">
+  <div class="ov-header">
+    <div>
+      <h2>ACTION LOG <span class="ov-badge" id="logsBadge">0 ROWS</span></h2>
+      <div class="ov-sub" id="logsSub">Allowed folder: resolving… Every [R], [W], [X] tool call is logged to SQLite.</div>
+    </div>
+    <button class="ov-close" onclick="closeAllModals()">✕</button>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+    <button type="button" class="ov-btn-sm primary" id="btnTestReadOk">Test [R] Read Inside Folder</button>
+    <button type="button" class="ov-btn-sm danger" id="btnTestReadOut">Test [R] Outside Folder (Refused)</button>
+    <button type="button" class="ov-btn-sm" id="btnTestWriteAppr">Test [W] Pending Approval</button>
+    <span id="logsTestOut" style="font-family:var(--mono);font-size:11.5px;align-self:center;"></span>
+  </div>
+  <div id="schedList" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px;font-family:var(--mono);font-size:11.5px;"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center;">
+    <select id="toolPick" aria-label="Tool" style="background:rgba(255,255,255,0.04);border:1px solid var(--hairline);color:var(--ink);font-family:var(--mono);font-size:11.5px;padding:6px 8px;border-radius:6px;">
+      <optgroup label="Files">
+        <option value="fs.list">[R] fs.list — folder contents</option>
+        <option value="fs.stat">[R] fs.stat — size / type / modified</option>
+        <option value="fs.read">[R] fs.read — read text file</option>
+        <option value="fs.search">[R] fs.search — find text in files</option>
+        <option value="fs.mkdir">[W] fs.mkdir — create folder</option>
+        <option value="fs.write">[W] fs.write — create / overwrite file</option>
+        <option value="fs.append">[W] fs.append — append to file</option>
+        <option value="fs.move">[W] fs.move — move / rename file</option>
+        <option value="fs.copy">[W] fs.copy — copy file</option>
+        <option value="fs.delete">[X] fs.delete — permanent delete</option>
+      </optgroup>
+      <optgroup label="Shell, Git, GitHub">
+        <option value="shell.exec">[X] shell.exec — run command in work/</option>
+        <option value="git.status">[R] git.status — porcelain status</option>
+        <option value="git.log">[R] git.log — recent commits</option>
+        <option value="git.diff">[R] git.diff — uncommitted diff</option>
+        <option value="gh.prList">[R] gh.prList — open PRs</option>
+        <option value="gh.issueList">[R] gh.issueList — open issues</option>
+        <option value="git.add">[W] git.add — stage path(s) in a repo</option>
+        <option value="git.commit">[W] git.commit — commit staged changes</option>
+      </optgroup>
+      <optgroup label="Browser">
+        <option value="browser.read">[R] browser.read — page title + text</option>
+        <option value="browser.screenshot">[W] browser.screenshot — PNG into work/</option>
+      </optgroup>
+      <optgroup label="Research (YouTube)">
+        <option value="yt.meta">[R] yt.meta — video info via yt-dlp</option>
+        <option value="yt.transcript">[W] yt.transcript — captions / local Whisper</option>
+        <option value="yt.job">[R] yt.job — check an async transcript job</option>
+      </optgroup>
+      <optgroup label="Schedule & Watches">
+        <option value="remind.create">[W] remind.create — reminder (title + ISO time)</option>
+        <option value="remind.list">[R] remind.list — active reminders</option>
+        <option value="watch.create">[W] watch.create — watch a page for changes</option>
+        <option value="watch.list">[R] watch.list — page watches</option>
+        <option value="watch.stop">[W] watch.stop — stop a watch by id</option>
+      </optgroup>
+      <optgroup label="Planning & Drafts">
+        <option value="plan.next">[R] plan.next — next task from the real queue</option>
+        <option value="plan.week">[R] plan.week — last-7-days review</option>
+        <option value="draft.linkedin">[W] draft.linkedin — post scaffold (drafts only)</option>
+        <option value="draft.reel">[W] draft.reel — reel script scaffold</option>
+        <option value="draft.youtube">[W] draft.youtube — titles + chapters scaffold</option>
+        <option value="draft.reply">[W] draft.reply — reply variants scaffold</option>
+      </optgroup>
+      <optgroup label="Calendar (local .ics)">
+        <option value="cal.list">[R] cal.list — events from local .ics</option>
+        <option value="cal.free">[R] cal.free — free slots for a day</option>
+        <option value="cal.add">[W] cal.add — add event to tyler.ics</option>
+      </optgroup>
+      <optgroup label="Mail (drafts only)">
+        <option value="mail.draft">[W] mail.draft — .eml draft in outbox (not sent)</option>
+        <option value="mail.outbox">[R] mail.outbox — local drafts</option>
+      </optgroup>
+      <optgroup label="Errands (local only)">
+        <option value="errand.add">[W] errand.add — save a price candidate</option>
+        <option value="errand.list">[R] errand.list — saved options</option>
+        <option value="errand.compare">[R] errand.compare — rank by unit price</option>
+        <option value="errand.order">[W] errand.order — prepared sheet, no payment</option>
+        <option value="errand.night">[R] errand.night — one step + one kind question</option>
+      </optgroup>
+      <optgroup label="Google">
+        <option value="google.status">[R] google.status — connection state (env only)</option>
+      </optgroup>
+    </select>
+    <input id="toolUrl" placeholder="url (browser / watch)" style="background:rgba(255,255,255,0.04);border:1px solid var(--hairline);color:var(--ink);font-family:var(--mono);font-size:11.5px;padding:6px 8px;border-radius:6px;width:180px;">
+    <input id="toolCommand" placeholder="command (shell.exec)" style="background:rgba(255,255,255,0.04);border:1px solid var(--hairline);color:var(--ink);font-family:var(--mono);font-size:11.5px;padding:6px 8px;border-radius:6px;width:190px;">
+    <input id="toolTitle" placeholder="title (reminder / label)" style="background:rgba(255,255,255,0.04);border:1px solid var(--hairline);color:var(--ink);font-family:var(--mono);font-size:11.5px;padding:6px 8px;border-radius:6px;width:170px;">
+    <input id="toolAt" placeholder="at (ISO, e.g. 2026-12-08T18:30:00Z)" style="background:rgba(255,255,255,0.04);border:1px solid var(--hairline);color:var(--ink);font-family:var(--mono);font-size:11.5px;padding:6px 8px;border-radius:6px;width:220px;">
+    <input id="toolEnd" placeholder="end (ISO, cal.add)" style="background:rgba(255,255,255,0.04);border:1px solid var(--hairline);color:var(--ink);font-family:var(--mono);font-size:11.5px;padding:6px 8px;border-radius:6px;width:170px;">
+    <input id="toolKind" placeholder="kind (errand.add/compare)" style="background:rgba(255,255,255,0.04);border:1px solid var(--hairline);color:var(--ink);font-family:var(--mono);font-size:11.5px;padding:6px 8px;border-radius:6px;width:150px;">
+    <input id="toolPrice" placeholder="price (errand.add)" style="background:rgba(255,255,255,0.04);border:1px solid var(--hairline);color:var(--ink);font-family:var(--mono);font-size:11.5px;padding:6px 8px;border-radius:6px;width:130px;">
+    <input id="toolCurrency" placeholder="cur (INR/USD, errand)" style="background:rgba(255,255,255,0.04);border:1px solid var(--hairline);color:var(--ink);font-family:var(--mono);font-size:11.5px;padding:6px 8px;border-radius:6px;width:120px;">
+    <input id="toolId" placeholder="id (watch.stop)" style="background:rgba(255,255,255,0.04);border:1px solid var(--hairline);color:var(--ink);font-family:var(--mono);font-size:11.5px;padding:6px 8px;border-radius:6px;width:140px;">
+    <input id="toolPath" placeholder="path (default .)" style="background:rgba(255,255,255,0.04);border:1px solid var(--hairline);color:var(--ink);font-family:var(--mono);font-size:11.5px;padding:6px 8px;border-radius:6px;width:170px;">
+    <input id="toolTo" placeholder="to (move / copy)" style="background:rgba(255,255,255,0.04);border:1px solid var(--hairline);color:var(--ink);font-family:var(--mono);font-size:11.5px;padding:6px 8px;border-radius:6px;width:150px;">
+    <input id="toolContent" placeholder="content (write / append)" style="background:rgba(255,255,255,0.04);border:1px solid var(--hairline);color:var(--ink);font-family:var(--mono);font-size:11.5px;padding:6px 8px;border-radius:6px;width:190px;">
+    <button type="button" class="ov-btn-sm primary" id="btnRunTool">Run Tool</button>
+    <span id="toolRunOut" style="font-family:var(--mono);font-size:11.5px;align-self:center;"></span>
+  </div>
+  <div id="logsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+</div>
+<div id="allTasksOv" aria-hidden="true">
+  <div class="ov-header">
+    <div>
+      <h2>ALL TASKS <span class="ov-badge" id="atBadge">651 TASKS</span></h2>
+      <div class="ov-sub">Full SQLite hierarchy (main &gt; subtask &gt; micro-task) with live search, division, skill &amp; status filters.</div>
+    </div>
+    <button class="ov-close" onclick="closeAllModals()">✕</button>
+  </div>
+  <div class="at-toolbar">
+    <input id="atSearch" name="atSearch" placeholder="Search all tasks…" style="flex:1;min-width:200px;">
+    <select id="atDiv" name="atDiv"><option value="">All divisions</option></select>
+    <select id="atSkill" name="atSkill"><option value="">All skills</option></select>
+    <select id="atStatus" name="atStatus">
+      <option value="">All statuses</option>
+      <option value="next">Backlog / Queued</option>
+      <option value="doing">In Progress</option>
+      <option value="waiting">Waiting on Approval</option>
+      <option value="scheduled">Scheduled</option>
+      <option value="done">Done</option>
+    </select>
+    <button type="button" id="atClear" class="ov-btn-sm">Clear</button>
+    <span id="atCount" style="font-family:var(--mono);font-size:11.5px;color:var(--grey);"></span>
+  </div>
+  <div class="at-list" id="atList"></div>
+  <div class="at-pager" id="atPager"></div>
+</div>
+<div id="taskDetailModal" aria-hidden="true">
+  <div class="tdm-box">
+    <div class="tdm-head">
+      <h3 class="tdm-title" id="tdmTitle"></h3>
+      <button class="tdm-close" id="tdmClose" title="Close">✕</button>
+    </div>
+    <div class="tdm-meta" id="tdmMeta"></div>
+    <div class="tdm-actions" id="tdmActions"></div>
+    <div class="tdm-children" id="tdmChildren"></div>
+  </div>
 </div>
 <!--APP-->
 </body>

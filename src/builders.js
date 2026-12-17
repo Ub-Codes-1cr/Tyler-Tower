@@ -6,10 +6,11 @@ const WHITE = '#F7F7F2';
 
 const matCache = new Map();
 export function mat(color, opts = {}) {
-  const key = color + JSON.stringify(opts);
+  const safeColor = color === undefined || color === null ? '#EAEAE4' : color;
+  const key = safeColor + JSON.stringify(opts);
   if (!matCache.has(key)) {
     matCache.set(key, new THREE.MeshStandardMaterial({
-      color, roughness: opts.rough ?? 0.85, metalness: opts.metal ?? 0.02,
+      color: safeColor, roughness: opts.rough ?? 0.85, metalness: opts.metal ?? 0.02,
       ...(opts.emissive ? { emissive: opts.emissive, emissiveIntensity: opts.ei ?? 1 } : {}),
     }));
   }

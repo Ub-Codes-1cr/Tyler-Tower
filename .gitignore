@@ -7,3 +7,6 @@ office.agents.local.json
 brain/Tyler Tower/
 .DS_Store
 *.backup-*
+backup-20261208-*/
+work/
+scripts/out/phase8*.png

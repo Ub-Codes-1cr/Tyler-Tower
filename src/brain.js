@@ -287,6 +287,7 @@ export function initBrain({ scene, brainGroup, getR, esc, hud, toScreen, getCame
       bctx.beginPath(); bctx.moveTo(sx(A), sy(A)); bctx.lineTo(sx(B), sy(B)); bctx.stroke();
     }
     bctx.font = `${Math.max(9, 10 * Math.sqrt(k))}px Inter, -apple-system, sans-serif`; bctx.textBaseline = 'middle';
+    const placedLabels = [];
     for (const n of nodes) {
       if (!visible(n)) continue;
       const x = sx(n), y = sy(n); const r = (1.6 + Math.sqrt(n.d) * .75) * Math.sqrt(k);
@@ -295,8 +296,20 @@ export function initBrain({ scene, brainGroup, getR, esc, hud, toScreen, getCame
       bctx.fillStyle = GROUP_COL[n.g] || '#B0ADA3'; bctx.beginPath(); bctx.arc(x, y, r, 0, 7); bctx.fill();
       if (n.fresh) { bctx.strokeStyle = GREEN; bctx.lineWidth = 1.5; bctx.beginPath(); bctx.arc(x, y, r + 3, 0, 7); bctx.stroke(); }
       if (sel === n) { bctx.strokeStyle = '#E8E6DF'; bctx.lineWidth = 1.5; bctx.beginPath(); bctx.arc(x, y, r + 4, 0, 7); bctx.stroke(); }
-      const label = n.d >= 18 || k > 2.2 || (hi && hi.has(n.i)) || (match && match.has(n.i)) || n.fresh;
-      if (label) { bctx.fillStyle = dim ? 'rgba(232,230,223,.35)' : '#E8E6DF'; bctx.fillText(n.id, x + r + 4, y); }
+      const wantLabel = n.d >= 18 || k > 2.2 || (hi && hi.has(n.i)) || (match && match.has(n.i)) || n.fresh;
+      if (wantLabel) {
+        const lx = x + r + 4;
+        const lw = bctx.measureText(n.id).width + 6;
+        const lh = 13;
+        const ly = y - lh / 2;
+        const forceShow = hover === n || sel === n;
+        const collides = !forceShow && placedLabels.some((b) => lx < b.x + b.w && lx + lw > b.x && ly < b.y + b.h && ly + lh > b.y);
+        if (!collides) {
+          placedLabels.push({ x: lx, y: ly, w: lw, h: lh });
+          bctx.fillStyle = dim ? 'rgba(232,230,223,.35)' : '#E8E6DF';
+          bctx.fillText(n.id, lx, y);
+        }
+      }
       bctx.globalAlpha = 1;
     }
     requestAnimationFrame(draw);

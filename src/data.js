@@ -177,3 +177,27 @@ export const BENCH_WORKLINES = {
   'bench-research': ['▸ synthesis map: 4 clusters', '▸ source quality pass done', '▸ brief drafted for review'],
 };
 Object.assign(WORKLINES, BENCH_WORKLINES);
+
+export const EXTERNAL_TENANTS_25 = [
+  { id: 'instinct', order: 1, name: 'Instinct (Placeholder)', chip: '#00D2FF', placeholder: true },
+  { id: 'gemini', order: 2, name: 'Google Gemini', chip: '#4285F4', placeholder: false },
+  { id: 'claude', order: 3, name: 'Anthropic Claude', chip: '#D97706', placeholder: false },
+  { id: 'openai', order: 4, name: 'OpenAI ChatGPT', chip: '#10A37F', placeholder: false },
+  { id: 'grok', order: 5, name: 'xAI Grok', chip: '#6B7280', placeholder: false },
+  { id: 'perplexity', order: 6, name: 'Perplexity', chip: '#06B6D4', placeholder: false },
+  { id: 'deepseek', order: 7, name: 'DeepSeek', chip: '#3B82F6', placeholder: false },
+  { id: 'mistral', order: 8, name: 'Mistral Le Chat', chip: '#F97316', placeholder: false },
+  { id: 'copilot', order: 9, name: 'Microsoft Copilot', chip: '#0EA5E9', placeholder: false },
+  { id: 'local-llm', order: 10, name: 'Local Model', chip: '#84CC16', placeholder: false },
+  { id: 'hermes', order: 11, name: 'Hermes', chip: '#8B5CF6', placeholder: false },
+  { id: 'openclaw', order: 12, name: 'OpenClaw', chip: '#EC4899', placeholder: false },
+  { id: 'paperclip', order: 13, name: 'Paperclip', chip: '#14B8A6', placeholder: false },
+  { id: 'openhuman', order: 14, name: 'OpenHuman', chip: '#F59E0B', placeholder: false },
+  ...Array.from({ length: 11 }, (_, i) => ({
+    id: `placeholder-${i + 15}`,
+    order: i + 15,
+    name: `PLACEHOLDER #${i + 15}`,
+    chip: '#9CA3AF',
+    placeholder: true,
+  })),
+];

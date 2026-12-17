@@ -1,0 +1,12 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Tyler Tower desktop capabilities (tray, autostart, GitHub Releases updater)",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "autostart:default",
+    "shell:default",
+    "updater:default"
+  ]
+}

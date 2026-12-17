@@ -1,7 +1,7 @@
 // Tyler Tower v2 — Three.js isometric office with zoom-driven LOD
 // Far: clean pods + agent counts (Image 1 read). Near: diorama with 3D people + holo screens (Image 2 read).
 import * as THREE from 'three';
-import { TOKENS, DEPTS, DEPT_KEYS, AGENTS, LAYOUT, WORKLINES, APPROVAL_ASKS, APPROVAL_BY_AGENT, BENCHES, BENCH_PODS } from './data.js';
+import { TOKENS, DEPTS, DEPT_KEYS, AGENTS, LAYOUT, WORKLINES, APPROVAL_ASKS, APPROVAL_BY_AGENT, BENCHES, BENCH_PODS, EXTERNAL_TENANTS_25 } from './data.js';
 import { hasScreens, makeScreen } from './screens.js'; // live screens (14 Sep): no-op without window.SCREENS
 import { V1, FILE_GEN, STATS, KPIS, P, rnd, ri, person, money } from './v1data.js';
 import { PROFILE, profileRows, profileTickKpi, profileMockup, applyTopbar } from './profile.js';
@@ -20,6 +20,7 @@ import { UltronBrainCore } from './brain3d.js';
 import { DottedConnectorSystem } from './connectors.js';
 import { VectorPacketEngine } from './packetEngine.js';
 import { initHero, HERO } from './hero.js';
+import { initV2Wire } from './v2wire.js';
 if (HERO) document.body.classList.add('hero');
 let tasks = null; // V3 task boards — initialised after the rail constants exist
 
@@ -346,6 +347,54 @@ try {
     benchRT[pod.id].badge = bcard;
     benchRT[pod.id].badgeAnchor = new THREE.Vector3(pod.pos[0], 9.4, pod.pos[1] - pod.d / 2 + 1);
   }
+
+  // Phase 6: Dedicated 25-Seat External AI Tenants Pod in 3D scene
+  {
+    const tx = 0, tz = -228, tw = 38, td = 32;
+    const tGroup = new THREE.Group();
+    tGroup.position.set(tx, 0, tz);
+    const tPlinth = makePlinth(tw, td, '#E5EAF2');
+    tGroup.add(tPlinth);
+    const tTitle = makeFloorTitle('EXTERNAL AI TENANTS (25)', '#151414', tw);
+    tTitle.position.set(0, 0.08, -td / 2 + 1.8);
+    tGroup.add(tTitle);
+    scene.add(tGroup);
+
+    const ANG = Math.PI / 4;
+    EXTERNAL_TENANTS_25.forEach((ten, idx) => {
+      const col = idx % 5;
+      const row = Math.floor(idx / 5);
+      const gx = (col - 2) * 6.8;
+      const gz = (row - 2) * 5.2 + 1.0;
+      const base = new THREE.Vector3(tx + gx, 0.12, tz + gz);
+      const station = new THREE.Group();
+      station.position.copy(base);
+      station.rotation.y = ANG;
+      const { group: desk, screenSet } = makeDesk(ten.chip, null);
+      station.add(desk);
+      const chair = makeChair();
+      chair.position.set(0, 0, 1.75);
+      station.add(chair);
+      scene.add(station);
+      screenSets.push({ screenSet, dept: 'ops', live: null });
+
+      const person = makePerson({
+        hair: BENCH_HAIRS[idx % BENCH_HAIRS.length],
+        skin: BENCH_SKINS[(idx + 2) % BENCH_SKINS.length],
+        chip: ten.chip,
+        lead: idx === 0,
+      });
+      const off = new THREE.Vector3(0, 0, 1.7).applyAxisAngle(new THREE.Vector3(0, 1, 0), ANG);
+      person.position.copy(base).add(off);
+      person.rotation.y = ANG + Math.PI;
+      scene.add(person);
+
+      const shortLabel = `#${ten.order} ${ten.name.replace(' (Placeholder)', '').toUpperCase().slice(0, 12)}`;
+      const tag = makeBenchTag(shortLabel, ten.chip);
+      tag.position.copy(person.position).add(new THREE.Vector3(0, 3.6, 0));
+      scene.add(tag);
+    });
+  }
   // real names ride in the bundle (bench-data.js) — tag BR entries with slugs in place
   try {
     const byPod = {};
@@ -370,9 +419,14 @@ try {
 window.TYLER_BENCHES = benchRT;
 window.TYLER_BR = BR;
 
-/* desks + people per dept */
+/* desks + people per dept (Part B2: keep 3 desks per division visually, preserve all SQLite/agent mappings) */
 const COLS = { emails: 2, sales: 2, marketing: 2, ops: 2, fin: 2, delivery: 2 };
+const deptDeskCount = {};
+const REMOVED_DESKS = [];
 for (const a of AGENTS) {
+  deptDeskCount[a.dept] = (deptDeskCount[a.dept] || 0) + 1;
+  const keepDesk = deptDeskCount[a.dept] <= 3;
+  if (!keepDesk) REMOVED_DESKS.push({ id: a.id, name: a.name, dept: a.dept });
   const dRT = deptRT[a.dept];
   const dept = DEPTS[a.dept];
   const L = dRT.L;
@@ -388,41 +442,51 @@ for (const a of AGENTS) {
   const station = new THREE.Group();
   station.position.copy(base);
   station.rotation.y = ANG;
-  const live = hasScreens() ? makeScreen(a.id, a.name) : null;
+  const live = keepDesk && hasScreens() ? makeScreen(a.id, a.name) : null;
   const { group: desk, screenSet } = makeDesk(dept.chip, live);
   station.add(desk);
-  screenSets.push({ screenSet, dept: a.dept, live });
+  if (keepDesk) screenSets.push({ screenSet, dept: a.dept, live });
   const chair = makeChair();
   chair.position.set(0, 0, 1.75);
   station.add(chair);
-  station.traverse(o => { if (o.isMesh) { o.userData.dept = a.dept; o.userData.agentId = a.id; personTargets.push(o); } }); // focus-dim tagging + desk click opens this agent (P038)
-  scene.add(station);
+  if (keepDesk) {
+    station.traverse(o => { if (o.isMesh) { o.userData.dept = a.dept; o.userData.agentId = a.id; personTargets.push(o); } });
+    scene.add(station);
+  } else {
+    station.visible = false;
+  }
 
   const person = makePerson({ hair: a.hair, skin: a.skin, chip: dept.chip, lead: a.lead });
   person.position.copy(base).add(rot(new THREE.Vector3(0, 0, 1.7)));
   person.rotation.y = ANG + Math.PI; // face the monitor
-  person.traverse(o => { if (o.isMesh) { o.userData.agentId = a.id; o.userData.dept = a.dept; personTargets.push(o); } });
-  scene.add(person);
+  if (keepDesk) {
+    person.traverse(o => { if (o.isMesh) { o.userData.agentId = a.id; o.userData.dept = a.dept; personTargets.push(o); } });
+    scene.add(person);
+  } else {
+    person.visible = false;
+  }
 
   const warn = makeWarnSprite();
   warn.visible = false;
-  scene.add(warn);
+  if (keepDesk) scene.add(warn);
 
   // name pill (HTML) — clickable, same as clicking the agent
   const pill = document.createElement('div');
   pill.className = 'pill';
   pill.innerHTML = (a.lead ? '<span class="star">★</span>' : '') + a.name;
   pill.addEventListener('click', () => openAgent(a.id, 'chat'));
-  hud.appendChild(pill);
+  if (keepDesk) hud.appendChild(pill);
+  else pill.style.display = 'none';
 
   R[a.id] = {
     a, person, warn, pill, seat: person.position.clone(), seatRot: ANG + Math.PI,
     stand: person.position.clone().add(rot(new THREE.Vector3(1.5, 0, 0.15))),
     state: 'working', bob: Math.random() * 10, path: null, pathI: 0, speed: 9.5, ask: null,
-    v1: V1.find(x => x.id === a.id), feed: [],
+    v1: V1.find(x => x.id === a.id), feed: [], hiddenDesk: !keepDesk,
     station, desk, screenSet, // hero mode reaches the monitor and the desk through these
   };
 }
+window.TYLER_REMOVED_DESKS = REMOVED_DESKS;
 
 /* CONNECTORS — per-dept dock of MCP logos with back-and-forth traffic (Syed's spec, 2 Aug rev 2)
    V3.1: served, the list is the user's REAL MCP servers (GET /api/mcp) — the strip waits for it.
@@ -2393,10 +2457,14 @@ function closeAllModals() {
   const connOv = document.getElementById('connectorsOv');
   const apprOv = document.getElementById('approvalsOv');
   const settOv = document.getElementById('settingsOv');
+  const allTasksOv = document.getElementById('allTasksOv');
+  const logsOv = document.getElementById('logsOv');
   const sysPop = document.getElementById('sysPop');
   if (connOv) connOv.classList.remove('on');
   if (apprOv) apprOv.classList.remove('on');
   if (settOv) settOv.classList.remove('on');
+  if (allTasksOv) allTasksOv.classList.remove('on');
+  if (logsOv) logsOv.classList.remove('on');
   if (sysPop) sysPop.classList.remove('on');
   document.body.classList.remove('modalOpen', 'calOpen', 'brainOpen', 'boardOpen');
 }
@@ -2440,6 +2508,10 @@ function setRoute(route, opts = {}) {
       closeAllModals();
       if (tasks && typeof tasks.open === 'function') tasks.open();
       break;
+    case 'all-tasks':
+      closeAllModals();
+      if (tasks && typeof tasks.openAllTasks === 'function') tasks.openAllTasks();
+      break;
     case 'tasks':
       closeAllModals();
       if (tpanel) {
@@ -2463,7 +2535,18 @@ function setRoute(route, opts = {}) {
         document.body.classList.add('modalOpen');
       }
       break;
+    case 'logs':
+      closeAllModals();
+      {
+        const logsOv = document.getElementById('logsOv');
+        if (logsOv) {
+          logsOv.classList.add('on');
+          document.body.classList.add('modalOpen');
+        }
+      }
+      break;
     case 'camera':
+      closeAllModals();
       setCam(!document.body.classList.contains('cam'));
       break;
     case 'settings':
@@ -2478,6 +2561,24 @@ function setRoute(route, opts = {}) {
 function navigateToRoute(route, updateHistory = true) {
   setRoute(route, { updateHistory });
 }
+
+// Part B3: Floor selector (ALL, F6..F1, G) — camera focus & badge highlight only (no dimming, no elevation)
+document.querySelectorAll('#floorSelector .fs-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const fl = btn.dataset.floor;
+    document.querySelectorAll('#floorSelector .fs-btn').forEach((b) => b.classList.toggle('on', b === btn));
+    document.querySelectorAll('.badge.floor-hi').forEach((b) => b.classList.remove('floor-hi'));
+    if (fl === 'all') {
+      zoomOut();
+    } else if (fl === 'g') {
+      flyTo([0, 0, 0], 1.15, 750);
+    } else if (LAYOUT[fl] && deptRT[fl]) {
+      const t = focusTarget(fl);
+      flyTo(t.pos, t.zoom, 750);
+      if (deptRT[fl].badge) deptRT[fl].badge.classList.add('floor-hi');
+    }
+  });
+});
 
 // Global World Clock Ticker (IST, UTC, EST, Date)
 function updateWorldClocks() {
@@ -2638,7 +2739,8 @@ window.addEventListener('keydown', (e) => {
     '7': 'approvals',
     '8': 'camera',
     '9': 'settings',
-    '0': 'settings'
+    '0': 'settings',
+    'l': 'logs'
   };
   if (routeMap[e.key]) {
     e.preventDefault();
@@ -2740,9 +2842,11 @@ window.TYLER_NETWORK = {
   }
 };
 
+const v2Wire = initV2Wire({ R, tasks, openAgentRail, packetEngine, dottedSystem, ultronBrain });
+
 window.CC = { hero, flyTo, zoomToDept, zoomOut, zoomToApproval, requestApproval, openAgent, openChat, view, applyCamera, R, emotes,
   setCam, brain, connectorReveal: () => mcp.startReveal(performance.now()),
-  toggleBoard: () => tasks.toggle(), addTask: (agentId, title) => tasks.addTask(agentId, title), tasks, routines: () => tasks.routines, network: window.TYLER_NETWORK };
+  toggleBoard: () => tasks.toggle(), addTask: (agentId, title) => tasks.addTask(agentId, title), tasks, routines: () => tasks.routines, network: window.TYLER_NETWORK, v2: v2Wire };
 
 let last = performance.now();
 function loop(now) {
