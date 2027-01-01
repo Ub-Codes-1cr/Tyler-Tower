@@ -1,0 +1,6 @@
+name = "tyler-tower-api"
+main = "worker.js"
+compatibility_date = "2027-01-01"
+
+[vars]
+ALLOWED_ORIGIN = "https://tyler-tower.pages.dev"

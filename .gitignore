@@ -10,3 +10,10 @@ brain/Tyler Tower/
 backup-20261208-*/
 work/
 scripts/out/phase8*.png
+
+.DS_Store
+.env
+.env.*
+*.log
+__pycache__/
+.monetization-tmp/

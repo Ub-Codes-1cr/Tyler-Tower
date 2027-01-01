@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
+  <rect width="1200" height="630" fill="#f7f4ee"/>
+  <rect x="60" y="60" width="1080" height="510" rx="28" fill="#fff" stroke="#171513" stroke-width="6"/>
+  <text x="110" y="180" font-family="Arial Black,Arial,sans-serif" font-size="70" fill="#171513">Tyler-Tower</text>
+  <text x="110" y="260" font-family="Arial,sans-serif" font-size="36" fill="#5c5852">Built with JavaScript - start free, upgrade when ready</text>
+  <text x="110" y="340" font-family="Arial,sans-serif" font-size="26" fill="#171513">Freebuff + Cloudflare Pages / serverless checkout / local-first</text>
+  <rect x="110" y="420" width="260" height="64" rx="12" fill="#e63946" stroke="#171513" stroke-width="4"/>
+  <text x="150" y="462" font-family="Arial Black,Arial,sans-serif" font-size="28" fill="#fff">Start free</text>
+  <text x="980" y="560" font-family="Arial,sans-serif" font-size="24" fill="#5c5852">Ub-Codes-1cr</text>
+</svg>

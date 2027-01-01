@@ -1,0 +1,27 @@
+name: Monetization CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify monetization kit
+        run: |
+          test -f site/index.html
+          test -f site/pricing.html
+          test -f site/og.svg
+          test -f site/sitemap.xml
+          test -f site/_redirects
+          test -f PRIVACY.md
+          test -f TERMS.md
+          test -f docs/quickstart.md
+          test -f docs/revenue-log.md
+          test -f serverless/cloudflare-worker/worker.js
+      - name: Static HTML sanity check
+        run: |
+          grep -q "<title>" site/index.html
+          grep -q "<title>" site/pricing.html
