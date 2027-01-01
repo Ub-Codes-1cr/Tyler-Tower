@@ -1,0 +1,17 @@
+/* Namespaced styles for the Pro Tools panel. */
+.ubmt-fab{position:fixed;right:14px;bottom:64px;z-index:2147483005;padding:9px 14px;border:2px solid #171513;border-radius:999px;background:#ffd166;color:#171513;font:700 13px/1 system-ui,-apple-system,Segoe UI,Arial,sans-serif;cursor:pointer;box-shadow:3px 3px 0 #171513}
+.ubmt-fab:focus-visible,.ubmt-btn:focus-visible,input:focus-visible{outline:3px solid #e63946;outline-offset:2px}
+.ubmt-panel{position:fixed;right:14px;bottom:110px;z-index:2147483006;width:min(440px,calc(100vw - 28px));max-height:min(78vh,700px);overflow:auto;background:#fff;color:#171513;border:2px solid #171513;border-radius:14px;box-shadow:6px 6px 0 #171513;font:14px/1.5 system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+.ubmt-head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:2px solid #171513;background:#ffd166}
+.ubmt-body{padding:14px 16px}
+.ubmt-group{margin:0 0 16px;padding-bottom:14px;border-bottom:1px solid #d8d3c8}
+.ubmt-group:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
+.ubmt-muted{color:#5c5852;font-size:13px;margin:6px 0}
+.ubmt-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.ubmt-btn{display:inline-block;padding:6px 11px;border:2px solid #171513;border-radius:8px;background:#fff;color:#171513;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
+.ubmt-btn.primary{background:#e63946;color:#fff;border-color:#e63946}
+.ubmt-row{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-top:1px solid #eee}
+.ubmt-panel input[type=text]{padding:7px 9px;border:2px solid #171513;border-radius:8px;font:inherit;flex:1;min-width:120px}
+.ubmt-panel input[type=file]{max-width:100%;font-size:12px}
+.ubmt-toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:2147483007;background:#171513;color:#fff;padding:9px 14px;border-radius:9px;font:13px/1.4 system-ui,sans-serif;max-width:min(520px,92vw)}
+@media (prefers-reduced-motion: reduce){.ubmt-fab,.ubmt-panel,.ubmt-toast{transition:none!important}}

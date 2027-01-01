@@ -1,3 +1,7 @@
+## 2027-01-01 (Phase 3)
+- Shipped working in-app Pro tools: JSON/CSV export, backup import, saved presets, usage stats, and license activation.
+
+<!-- UB-PHASE3-2027 -->
 # Changelog - Tyler-Tower
 
 ## 2027-01-01

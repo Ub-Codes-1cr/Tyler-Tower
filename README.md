@@ -52,3 +52,9 @@ Write a single paid-grade positioning line for `Tyler-Tower` that names the buye
 - 25 dedicated changes mapped to files: [docs/25-changes-implemented.md](docs/25-changes-implemented.md)
 - Launch checklist: [PRODUCT-ROADMAP.md](PRODUCT-ROADMAP.md)
 <!-- /UB-PHASE2-2027 -->
+<!-- UB-PHASE3-2027 -->
+## Working Pro Tools (Phase 3)
+
+- In-app Export JSON/CSV, backup import, presets, usage stats, and license activation: [docs/PRO-FEATURES.md](docs/PRO-FEATURES.md)
+- Test locally: `node monetization/test-pro-features.mjs` and `node tests/smoke.mjs`
+<!-- /UB-PHASE3-2027 -->
