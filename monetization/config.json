@@ -1,0 +1,75 @@
+{
+  "repo": "Tyler-Tower",
+  "owner": "Ub-Codes-1cr",
+  "version": "2.0.0",
+  "positioning": "Write a single paid-grade positioning line for `Tyler-Tower` that names the buyer, the exact outcome, and why the JavaScript implementation beats a generic alternative; put it in the README hero and the Freebuff landing page above the fold.",
+  "stack": "JavaScript",
+  "tags": [
+    "chrome_extension",
+    "node"
+  ],
+  "site_url": "https://tyler-tower.pages.dev",
+  "demo_url": "https://tyler-tower.pages.dev/demo.html",
+  "worker_url": "https://api.tyler-tower.workers.dev",
+  "support_email": "ubada.devops@gmail.com",
+  "plans": {
+    "free": {
+      "price_monthly_usd": 0,
+      "limits": {
+        "exports_per_day": 1,
+        "presets": 3,
+        "seats": 1,
+        "sync": false
+      },
+      "features": [
+        "Core local workflow",
+        "Manual backup",
+        "Community support"
+      ]
+    },
+    "pro": {
+      "price_monthly_usd": 19,
+      "price_yearly_usd": 149,
+      "trial_days": 7,
+      "limits": {
+        "exports_per_day": -1,
+        "presets": -1,
+        "seats": 1,
+        "sync": true
+      },
+      "features": [
+        "Cloud-synced settings & link backups",
+        "Unlimited custom themes and layouts",
+        "Priority provider requests with fast-track shipping",
+        "Cloud sync and encrypted backups"
+      ]
+    },
+    "team": {
+      "price_monthly_usd": 49,
+      "limits": {
+        "exports_per_day": -1,
+        "presets": -1,
+        "seats": 10,
+        "sync": true
+      },
+      "features": [
+        "Cloud-synced settings & link backups",
+        "Unlimited custom themes and layouts",
+        "Priority provider requests with fast-track shipping",
+        "Cloud sync and encrypted backups",
+        "Shared workspace and seats",
+        "Audit log and export",
+        "Onboarding call"
+      ]
+    }
+  },
+  "checkout": {
+    "pro_monthly": "https://api.tyler-tower.workers.dev/api/checkout?plan=pro_monthly",
+    "pro_yearly": "https://api.tyler-tower.workers.dev/api/checkout?plan=pro_yearly",
+    "team": "https://api.tyler-tower.workers.dev/api/checkout?plan=team"
+  },
+  "license": {
+    "prefix": "TYLE-",
+    "offline_grace_days": 7
+  }
+}

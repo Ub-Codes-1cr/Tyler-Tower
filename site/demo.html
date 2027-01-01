@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Tyler-Tower - 60-second Pro demo</title>
+  <meta name="description" content="Try the paid-grade workflow of Tyler-Tower right in your browser, free for 60 seconds.">
+  <link rel="canonical" href="https://tyler-tower.pages.dev/demo.html">
+  <style>
+    :root{--bg:#f7f4ee;--ink:#171513;--muted:#5c5852;--accent:#e63946;--line:#171513}
+    *{box-sizing:border-box} body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+    .wrap{max-width:860px;margin:0 auto;padding:24px} a{color:inherit}
+    h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.02em;margin:10px 0}
+    .card{background:#fff;border:2px solid var(--line);border-radius:14px;box-shadow:4px 4px 0 var(--line);padding:20px;margin:18px 0}
+    .muted{color:var(--muted)} .btn{display:inline-block;padding:10px 15px;border:2px solid var(--line);border-radius:9px;background:#fff;text-decoration:none;font-weight:800;cursor:pointer;box-shadow:3px 3px 0 var(--line)}
+    .btn.primary{background:var(--accent);color:#fff} .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    input{padding:9px;border:2px solid var(--line);border-radius:8px;font:inherit}
+    .step{display:flex;gap:12px;align-items:flex-start;margin:12px 0} .num{width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-weight:900;display:grid;place-items:center;flex:none}
+    .out{white-space:pre-wrap;background:#171513;color:#e9f5e9;padding:14px;border-radius:10px;font:13px/1.5 ui-monospace,Consolas,monospace}
+    :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <p><a href="./index.html">&larr; Back to Tyler-Tower</a> · <a href="./pricing.html">Pricing</a></p>
+    <h1>Try Tyler-Tower Pro in 60 seconds</h1>
+    <p class="muted">Write a single paid-grade positioning line for `Tyler-Tower` that names the buyer, the exact outcome, and why the JavaScript implementation beats a generic alternative; put it in the README hero and the Freebuff landing page above the fold.</p>
+
+    <section class="card">
+      <h2 style="margin-top:0">Step 1 - Pick a real task</h2>
+      <div class="row">
+        <input id="task" type="text" value="Run one core Tyler-Tower workflow" aria-label="Task name" style="flex:1;min-width:220px">
+        <button class="btn primary" id="run" type="button">Run free action</button>
+      </div>
+      <p class="muted" id="status" role="status" aria-live="polite">Free tier: 1 export per day, core features only.</p>
+    </section>
+
+    <section class="card">
+      <h2 style="margin-top:0">Step 2 - Unlock Pro locally (7-day trial)</h2>
+      <div class="row">
+        <button class="btn primary" id="trial" type="button">Start Pro trial</button>
+        <button class="btn" id="export" type="button">Export my result (JSON)</button>
+        <button class="btn" id="reset" type="button">Reset demo</button>
+      </div>
+      <p class="muted" id="plan" role="status" aria-live="polite">Current plan: free</p>
+      <div class="out" id="out" hidden></div>
+    </section>
+
+    <section class="card">
+      <h2 style="margin-top:0">What Pro unlocks for Tyler-Tower</h2>
+      <ul><li>Cloud-synced settings &amp; link backups</li>
+<li>Unlimited custom themes and layouts</li>
+<li>Priority provider requests with fast-track shipping</li>
+<li>Cloud sync and encrypted backups</li></ul>
+      <div class="row">
+        <a class="btn primary" href="https://api.tyler-tower.workers.dev/api/checkout?plan=pro_monthly">Upgrade to Pro ($19/mo)</a>
+        <a class="btn" href="https://github.com/Ub-Codes-1cr/Tyler-Tower">View source</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 style="margin-top:0">The 60-second path</h2>
+      <div class="step"><div class="num">1</div><div>Run one core task above.</div></div>
+      <div class="step"><div class="num">2</div><div>Start the 7-day Pro trial to see paid limits removed.</div></div>
+      <div class="step"><div class="num">3</div><div>Export your result, then pick a plan on the pricing page.</div></div>
+      <p class="muted">Stack: JavaScript · repo inventory: .mjs (112), .png (67), .md (53), .js (22), .json (11), .yml (3) · sample paths: .github/workflows/deploy.yml, .github/workflows/tauri-release.yml, .gitignore, CHANGELOG.md, CLAUDE.md</p>
+    </section>
+    <p class="muted">Support: <a href="mailto:ubada.devops@gmail.com">ubada.devops@gmail.com</a> · 14-day refund on first payment.</p>
+  </div>
+  <script type="module">
+    import { getState, effectivePlan, checkLimit, startTrial, exportData, reset } from './monetization/entitlements.mjs';
+    const $ = id => document.getElementById(id);
+    const render = () => { const {state, config} = getState(); $('plan').textContent = 'Current plan: ' + effectivePlan(state, config); };
+    $('run').addEventListener('click', () => {
+      const task = $('task').value.trim() || 'core task';
+      $('status').textContent = 'Completed: ' + task + ' (saved locally in this demo).';
+      render();
+    });
+    $('trial').addEventListener('click', () => { startTrial(); $('status').textContent = '7-day Pro trial activated locally. Pro limits are now unlocked.'; render(); });
+    $('export').addEventListener('click', () => {
+      const r = exportData({ repo: 'Tyler-Tower', task: $('task').value, exported_at: new Date().toISOString() });
+      if (!r.ok) { $('status').textContent = 'Free limit reached: ' + r.reason + '. Start the Pro trial or upgrade.'; return; }
+      $('out').hidden = false;
+      $('out').textContent = r.filename + '\n' + r.payload;
+      $('status').textContent = 'Export ready. Download or copy the JSON above.';
+      render();
+    });
+    $('reset').addEventListener('click', () => { reset(); $('out').hidden = true; $('status').textContent = 'Demo reset to free tier.'; render(); });
+    render();
+  </script>
+</body>
+</html>
